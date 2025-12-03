@@ -1,0 +1,29 @@
+$firstName = "Arun"
+$lastName = "Kumar"
+$domain = "Domainname.com"   # Remove '@' here
+ 
+# Build UPN in first.last format
+$upn = "$firstName.$lastName@$domain"
+ 
+# Convert to lowercase for consistency
+$upn = $upn.ToLower()
+ 
+# Check if UPN exists in AD
+$userExists = Get-QADUser -UserPrincipalName $upn -ErrorAction SilentlyContinue
+ 
+if (-not $userExists) {
+    Write-Output "UPN '$upn' is available."
+} else {
+    Write-Output "UPN '$upn' is taken. Searching for alternatives..."
+ 
+    # Try alternatives starting from 2
+    for ($i = 2; $i -le 100; $i++) {
+        $altUpn = "$firstName.$lastName$i@$domain".ToLower()
+        $altExists = Get-QADUser -UserPrincipalName $altUpn -ErrorAction SilentlyContinue
+ 
+        if (-not $altExists) {
+            Write-Output "Suggested available UPN: '$altUpn'"
+            break
+        }
+    }
+}
